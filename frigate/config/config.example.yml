@@ -1,5 +1,5 @@
 # Шаблон конфигурации Frigate. Скопируйте в config/config.yml (chmod 600).
-# Замените 192.168.0.25 и CAMERA_USER/CAMERA_PASSWORD в go2rtc.streams.camera1
+# Замените 192.168.1.123 и CAMERA_USER/CAMERA_PASSWORD в go2rtc.streams.camera1
 # и cameras.camera1.onvif на адрес и учётные данные камеры конкретного объекта.
 auth:
   enabled: false
@@ -38,7 +38,7 @@ objects:
 go2rtc:
   streams:
     camera1:
-      - rtsp://CAMERA_USER:CAMERA_PASSWORD@192.168.0.25:554/user=CAMERA_USER_password=CAMERA_PASSWORD_channel=0_stream=0.sdp?real_stream
+      - rtsp://CAMERA_USER:CAMERA_PASSWORD@192.168.1.123:554/user=CAMERA_USER_password=CAMERA_PASSWORD_channel=0_stream=0.sdp?real_stream
 
 record:
   enabled: true
@@ -86,7 +86,7 @@ cameras:
       height: 720
       fps: 5
     onvif:
-      host: 192.168.0.25
+      host: 192.168.1.123
       port: 8899
       user: CAMERA_USER
       password: CAMERA_PASSWORD

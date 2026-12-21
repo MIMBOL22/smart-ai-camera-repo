@@ -1,0 +1,141 @@
+# Шаблон конфигурации Frigate. Скопируйте в config/config.yml (chmod 600).
+# Замените 192.168.0.25 и CAMERA_USER/CAMERA_PASSWORD в go2rtc.streams.camera1
+# и cameras.camera1.onvif на адрес и учётные данные камеры конкретного объекта.
+auth:
+  enabled: false
+
+mqtt:
+  enabled: false
+
+detectors:
+  cpu1:
+    type: cpu
+    num_threads: 4
+
+birdseye:
+  enabled: false
+
+semantic_search:
+  enabled: true
+  model: jinav1
+  model_size: small
+
+objects:
+  track:
+    - person
+    - car
+    - bus
+    - motorcycle
+    - bicycle
+    - dog
+    - cat
+    - bird
+    - horse
+    - sheep
+    - cow
+    - bear
+
+go2rtc:
+  streams:
+    camera1:
+      - rtsp://CAMERA_USER:CAMERA_PASSWORD@192.168.0.25:554/user=CAMERA_USER_password=CAMERA_PASSWORD_channel=0_stream=0.sdp?real_stream
+
+record:
+  enabled: true
+  continuous:
+    days: 0
+  motion:
+    days: 7
+  alerts:
+    pre_capture: 5
+    post_capture: 5
+    retain:
+      days: 14
+      mode: motion
+  detections:
+    pre_capture: 5
+    post_capture: 5
+    retain:
+      days: 7
+      mode: motion
+
+snapshots:
+  enabled: true
+  timestamp: false
+  bounding_box: true
+  crop: false
+  quality: 70
+  retain:
+    default: 7
+
+cameras:
+  camera1:
+    enabled: true
+    ffmpeg:
+      output_args:
+        record: preset-record-generic
+      inputs:
+        - path: rtsp://127.0.0.1:8554/camera1
+          input_args: preset-rtsp-restream
+          roles:
+            - detect
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 720
+      fps: 5
+    onvif:
+      host: 192.168.0.25
+      port: 8899
+      user: CAMERA_USER
+      password: CAMERA_PASSWORD
+    motion:
+      mask:
+        timestamp:
+          friendly_name: Дата и время камеры
+          enabled: true
+          coordinates: 0.792,0.055,1,0.056,1,0.08,0.793,0.08
+      threshold: 70
+    zones:
+      motion_area:
+        friendly_name: Область движения
+        coordinates: 0,0.505,1,0.5,1,1,0,1
+        enabled: true
+        inertia: 3
+        loitering_time: 0
+    review:
+      alerts:
+        required_zones:
+          - motion_area
+      detections:
+        required_zones:
+          - motion_area
+    snapshots:
+      required_zones:
+        - motion_area
+version: 0.18-0
+classification:
+  custom:
+    цвет:
+      enabled: true
+      name: цвет
+      threshold: 0.65
+      object_config:
+        objects:
+          - car
+        classification_type: attribute
+    кузов:
+      enabled: true
+      name: кузов
+      threshold: 0.75
+      object_config:
+        objects:
+          - car
+        classification_type: attribute
+face_recognition:
+  enabled: true
+lpr:
+  enabled: true
+detect:
+  enabled: true

@@ -1,7 +1,7 @@
 services:
   frigate:
     container_name: frigate
-    image: ghcr.io/blakeblackshear/frigate:stable-standard-arm64
+    image: ${FRIGATE_IMAGE:-ghcr.io/blakeblackshear/frigate:stable-standard-arm64}
     restart: unless-stopped
     stop_grace_period: 30s
     shm_size: "512mb"
@@ -14,7 +14,7 @@ services:
         tmpfs:
           size: 500000000
     ports:
-      - "5001:5000" # UI/API без авторизации (порт 5000 на macOS занят AirPlay)
+      - "${FRIGATE_HTTP_PORT:-5001}:5000" # UI/API без авторизации (порт 5000 на macOS занят AirPlay)
       - "8554:8554" # RTSP restream
       - "8555:8555/tcp" # WebRTC
       - "8555:8555/udp" # WebRTC

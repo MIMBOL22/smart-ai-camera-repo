@@ -1,25 +1,28 @@
-# Frigate — quick start (Ubuntu)
+# Frigate — установка (Ubuntu)
 
-Чистая Ubuntu 22.04/24.04. Замените в первой строке IP камеры, логин и пароль на свои (камеры может ещё не быть — Frigate всё равно поднимется). Вставьте весь блок в терминал. Frigate откроется на **80-м порту без TLS**: `http://<IP-сервера>/` (первый запуск 3–10 минут: скачивается Docker-образ и модели).
+## Установка docker, git
 
 ```bash
-export CAMERA_HOST='192.168.1.123' CAMERA_USER='admin' CAMERA_PASSWORD='password'
-sudo apt-get update -qq && sudo apt-get install -y -qq git curl python3 ca-certificates && curl -fsSL https://get.docker.com | sudo sh
-git clone --depth 1 https://github.com/MIMBOL22/smart-ai-camera-repo.git ~/smart-ai-camera
-cd ~/smart-ai-camera/frigate && mkdir -p config patches && cp config/config.example.yml config/config.yml
-python3 - <<'PY'
-import os, pathlib
-p = pathlib.Path("config/config.yml")
-s = pathlib.Path("config/config.example.yml").read_text()
-s = s.replace("192.168.0.25", os.environ["CAMERA_HOST"])
-s = s.replace("CAMERA_USER", os.environ["CAMERA_USER"])
-s = s.replace("CAMERA_PASSWORD", os.environ["CAMERA_PASSWORD"])
-p.write_text(s)
-PY
-chmod 600 config/config.yml
-IMG=ghcr.io/blakeblackshear/frigate:stable
-sudo FRIGATE_IMAGE="$IMG" FRIGATE_HTTP_PORT=80 docker compose up -d
-echo "Frigate: http://$(hostname -I | awk '{print $1}')/"
+sudo apt-get update
+sudo apt-get install -y git docker.io docker-compose-v2
+sudo systemctl enable --now docker
 ```
 
-Подробная настройка (зоны/маски, PTZ, дообучение `цвет`/`кузов`, Semantic Search) — в [`frigate/SETUP.md`](frigate/SETUP.md).
+## Установка системы камер Frigate
+
+```bash
+git clone https://github.com/MIMBOL22/smart-ai-camera-repo.git
+cd smart-ai-camera-repo
+python3 install.py    # спросит IP камеры, логин и пароль и сам создаст frigate/config/config.yml
+chmod +x start.sh
+```
+
+## Запуск Frigate
+
+```bash
+./start.sh    # docker compose up -d и ссылки на панель для каждого IP-адреса сервера
+```
+
+Frigate откроется на **80-м порту без TLS** — например, `http://192.168.1.122/`. Первый запуск занимает 3–10 минут (скачиваются Docker-образ и модели).
+
+Подробная настройка (зоны/маски, PTZ, обучение `цвет`/`кузов`, Semantic Search) — в [`frigate/SETUP.md`](frigate/SETUP.md).

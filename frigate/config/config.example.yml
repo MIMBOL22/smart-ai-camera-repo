@@ -115,10 +115,12 @@ cameras:
       required_zones:
         - motion_area
 version: 0.18-0
+# Дообучаемые атрибуты автомобиля. Обученные модели в репозиторий не входят:
+# включите (enabled: true) после обучения по frigate/SETUP.md (раздел 7).
 classification:
   custom:
     цвет:
-      enabled: true
+      enabled: false
       name: цвет
       threshold: 0.65
       object_config:
@@ -126,7 +128,7 @@ classification:
           - car
         classification_type: attribute
     кузов:
-      enabled: true
+      enabled: false
       name: кузов
       threshold: 0.75
       object_config:
